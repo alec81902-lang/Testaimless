@@ -1,0 +1,1404 @@
+-- File: Aimless.lol (Modified from Beta (2).txt)
+
+do
+local getinfo = getinfo or debug.getinfo
+local DEBUG = false
+local Hooked = {}
+
+local Detected, Kill
+
+setthreadidentity(2)
+--LPH_NO_VIRTUALIZE(function()
+for i, v in getgc(true) do
+    if typeof(v) == "table" then
+        local DetectFunc = rawget(v, "Detected")
+        local KillFunc = rawget(v, "Kill")
+    
+        if typeof(DetectFunc) == "function" and not Detected then
+            Detected = DetectFunc
+            
+            local Old; Old = hookfunction(Detected, function(Action, Info, NoCrash)
+                if Action ~= "_" then
+                    if DEBUG then
+                        warn(`Adonis AntiCheat flagged\nMethod: {Action}\nInfo: {Info}`)
+                    end
+                end
+                
+                return true
+            end)
+
+            table.insert(Hooked, Detected)
+        end
+
+        if rawget(v, "Variables") and rawget(v, "Process") 
+and typeof(KillFunc) == "function" and not Kill then
+            Kill = KillFunc
+            local Old; Old = hookfunction(Kill, function(Info)
+                if DEBUG then
+                    warn(`Adonis AntiCheat tried to kill (fallback): {Info}`)
+                end
+  
+           end)
+
+            table.insert(Hooked, Kill)
+        end
+    end
+end
+
+local Old;
+Old = hookfunction(getrenv().debug.info, newcclosure(function(...)
+    local LevelOrFunc, Info = ...
+
+    if Detected and LevelOrFunc == Detected then
+        if DEBUG then
+            warn(`Adonis Bypassed!`)
+        end
+
+        return coroutine.yield(coroutine.running())
+    end
+    
+    return Old(...)
+end))
+--end)()
+-- setthreadidentity(9)
+setthreadidentity(7)
+end
+
+    --// Services
+    local Debris = game:GetService('Debris')
+    local EtherealParts = Instance.new('Folder', workspace)
+    EtherealParts.Name 
+  = 'EtherealParts'
+    local Players = game:GetService("Players")
+    local UserInputService = game:GetService("UserInputService")
+    local Workspace = game:GetService("Workspace")
+    local Lighting = game:GetService("Lighting")
+    local RunService = game:GetService("RunService")
+    local TweenService = game:GetService("TweenService")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local CC = Workspace.CurrentCamera
+    --// Variables
+    local LocalPlayer = Players.LocalPlayer
+    local Camera = Workspace:FindFirstChildWhichIsA("Camera")
+    local Hitsounds = {}
+
+    --// Script Table
+    local AimlessTables = { -- Renamed from XrgeTables
+   
+      Functions = {},
+        Folders = {},
+        Parts = {},
+        Locals = {
+            Target = nil,
+            IsTargetting = false,
+            Resolver = {
+                OldTick = os.clock(),
+   
+              OldPos = Vector3.new(0, 0, 0),
+                ResolvedVelocity = Vector3.new(0, 0, 0)
+            },
+            AutoSelectTick = tick(),
+            AntiAimViewer = {
+                MouseRemoteFound = false,
+     
+            MouseRemote = nil,
+                MouseRemoteArgs = nil,
+                MouseRemotePositionIndex = nil
+            },
+            HitEffect = {
+                ["Bubble"] = nil,
+       
+          ["Crescent Slash"] = nil,
+                ["Crescent Slash"] = nil,
+                ["Cum"] = nil,
+                ["Explosion"] = nil,
+                ["Slash"] = nil,
+               
+  ["Atomic Effects"] = nil,
+            },
+            Gun = {
+                PreviousGun = nil,
+                PreviousAmmo = 999,
+                Shotguns = {"[Double-Barrel SG]", "[TacticalShotgun]", "[Shotgun]"}
+            },
+ 
+            PlayerHealth = {},
+            JumpOffset = 0,
+            BulletPath = {
+                [4312377180] = Workspace:FindFirstChild("MAP") and Workspace.MAP:FindFirstChild("Ignored") or nil,
+                [1008451066] = Workspace:FindFirstChild("Ignored") and Workspace.Ignored:FindFirstChild("Siren") and Workspace.Ignored.Siren:FindFirstChild("Radius") or nil,
+             
+    [3985694250] = Workspace and Workspace:FindFirstChild("Ignored") or nil,
+                [5106782457] = Workspace and Workspace:FindFirstChild("Ignored") or nil,
+                [4937639028] = Workspace and Workspace:FindFirstChild("Ignored") or nil,
+                [1958807588] = Workspace and Workspace:FindFirstChild("Ignored") or nil
+            },
+            World 
+ = {
+                FogColor = Lighting.FogColor,
+                FogStart = Lighting.FogStart,
+                FogEnd = Lighting.FogEnd,
+                Ambient = Lighting.Ambient,
+                Brightness = Lighting.Brightness,
+         
+        ClockTime = Lighting.ClockTime,
+                ExposureCompensation = Lighting.ExposureCompensation
+            },
+            SavedCFrame = nil,
+            NetworkPreviousTick = tick(),
+            NetworkShouldSleep = false,
+            FFlags = {
+     
+  }
+            ,OriginalVelocity = {},
+            RotationAngle = 0
+        },
+        Utility = {
+            Drawings = {},
+            EspCache = {}
+        },
+        Connections = {
+       
+      GunConnections = {}
+        },
+        AuraIgnoreFolder = Instance.new("Folder", game:GetService("Workspace"))
+    }
+
+    --// Aimless Table
+    local AimlessLol = { -- Renamed from XrgeLol
+        Combat = {
+            Enabled = false,
+            Skibidi = false,
+            AimPart = "HumanoidRootPart",
+     
+        Silent = false,
+            BetaAirshot = false,
+            TriggerBot = {
+                Enabled = false,
+                Delay = 0,
+                TargeyOnly = false,
+         
+        FOV = {
+                    Show = true,
+                    Size = 80
+                }
+            },
+            TargetInfo = false,
+     
+        Camera = false,
+            EasingStyle = "Sine",
+            EasingDirection = "Out",
+            Alerts = true,
+            LookAt = false,
+            Spectate = false,
+            PingBased = false,
+       
+      UseIndex = false,
+            AntiAimViewer = false,
+            AutoSelect = {
+                Enabled = false,
+                Cooldown = {
+                    Enabled = false,
+       
+              Amount = 0.5
+                }
+            },
+            Checks = {
+                Enabled = false,
+                Knocked = false,
+       
+          Crew = false,
+                Wall = false,
+                Grabbed = false,
+                Vehicle = false
+            },
+            Smoothing = {
+         
+        Horizontal = 1,
+                Vertical = 1
+            },
+            Prediction = {
+                Horizontal = 0.134,
+                Vertical = 0.134
+           
+  },
+            Resolver = {
+                Enabled = false,
+                Smoothness = 0.5
+            },
+            Fov = {
+                Visualize = {
+     
+                Enabled = false,
+                    Color = Color3.new(1, 1, 1)
+                },
+                Radius = 80
+            },
+            -- Combat.Visuals removed here
+            Air = {
+                Enabled = true,
+                AirAimPart = {
+                    Enabled = false,
+                    HitPart = "LowerTorso"
+     
+            },
+                JumpOffset = {
+                    Enabled = false,
+                    Offset = 0
+                }
+           
+  }
+        },
+        Visuals = { -- Modified to only keep OnHit and World
+            OnHit = {
+                Enabled = false,
+               
+  Effect = {
+                    Enabled = false,
+                    Color = Color3.new(1, 1, 1)
+                },
+                Sound = {
+                 
+    Enabled = false,
+                    Volume = 5,
+                    Value = "hentai4.wav"
+                },
+                Chams = {
+                 
+    Enabled = false,
+                    Color = Color3.fromRGB(255,209,220),
+                    Material = "ForceField",
+                    Duration = 1
+                }
+            },
+ 
+            World = {
+                Enabled = false,
+                Fog = {
+                    Enabled = false,
+                    Color = Color3.fromRGB(255,209,220),
+       
+              End = 1000,
+                    Start = 10000
+                },
+                Ambient = {
+                    Enabled = false,
+       
+              Color = Color3.fromRGB(255,209,220)
+                },
+                Brightness = {
+                    Enabled = false,
+                    Value = 0
+       
+          },
+                ClockTime = {
+                    Enabled = false,
+                    Value = 24
+                },
+             
+    WorldExposure = {
+                    Enabled = false,
+                    Value = -0.1
+                }
+            },
+        },
+        AntiAim = {
+         
+    XHAHAHAHA = false,
+            XHAHAHAHA2 = false,
+            XHAHAHAHA3 = false,
+            VelocitySpoofer = {
+                Enabled = false,
+                Visualize = {
+                 
+    Enabled = false,
+                    Color = Color3.fromRGB(255,209,220),
+                    Prediction = 0.134
+                },
+                Type = "Underground",
+                Roll 
+ = 0,
+                Pitch = 0,
+                Yaw = 0
+            },
+            CSync = {
+                Enabled = false,
+                Spoof = false,
+ 
+                Type = "Target Strafe",
+                Visualize = {
+                    Enabled = false,
+                    Color = Color3.fromRGB(255,209,220)
+                },
+    
+             RandomDistance = 10,
+                Custom = {
+                    X = 0,
+                    Y = 0,
+                    Z = 0
+  
+               },
+                TargetStrafe = {
+                    Speed = 1,
+                    Distance = 1,
+                    Height = 1
+  
+               }
+            },
+            Network = {
+                Enabled = false,
+                WalkingCheck = false,
+                Amount = 0.05
+      
+       },
+            VelocityDesync = {
+                Enabled = false,
+                Range = 1
+            },
+            FFlagDesync = {
+                Enabled = 
+ false,
+                SetNew = false,
+                FFlags = {"S2PhysicsSenderRate"}, 
+                SetNewAmount = 1,
+                Amount = 1
+            },
+        },
+       
+  Misc = {
+            Movement = {
+                Macro = {
+                    Enabled = false,
+                    Speed = 0.1,
+                },
+     
+            Speed = {
+                    Enabled = false,
+                    Amount = 1
+                },
+            },
+            Exploits = {
+ 
+                Enabled = false,
+                NoRecoil = false,
+                NoJumpCooldown = false,
+                NoSlowDown = false
+            }
+        }
+    }
+
+local HitEffectsHAHAHHA = "Cum"
+local crosshair 
+ = loadstring(game:HttpGet("https://pastebin.com/raw/KzkwXZZT"))()
+local NEINIGGANEINEI
+local WOAHHH
+do
+local TriggerBotTarget
+local TriggerBotFovCircle = Drawing.new("Circle")
+TriggerBotFovCircle.Color = Color3.fromRGB(0,0,139) -- Culoare schimbată din verde (0,245,0) în albastru închis
+TriggerBotFovCircle.Visible = AimlessLol.Combat.TriggerBot.FOV.Show and AimlessLol.Combat.TriggerBot.Enabled
+TriggerBotFovCircle.Filled = false
+TriggerBotFovCircle.Radius = AimlessLol.Combat.TriggerBot.FOV.Size*3
+TriggerBotFovCircle.Position = Vector2.new(workspace.CurrentCamera.ViewportSize.X / 2, workspace.CurrentCamera.ViewportSize.Y / 2)
+
+function UpdateFOVCuh()
+TriggerBotFovCircle.Color = Color3.fromRGB(100,0,0)
+TriggerBotFovCircle.Visible = AimlessLol.Combat.TriggerBot.FOV.Show and AimlessLol.Combat.TriggerBot.Enabled
+TriggerBotFovCircle.Filled = false
+TriggerBotFovCircle.Radius = AimlessLol.Combat.TriggerBot.FOV.Size*3
+TriggerBotFovCircle.Position = Vector2.new(workspace.CurrentCamera.ViewportSize.X / 2, workspace.CurrentCamera.ViewportSize.Y / 2)
+end
+local IgnoreList = {LocalPlayer.Character, Camera}
+local function PartTrigguhVisible(Part)
+    if Part and Part.Head then
+        local Hit = workspace:FindPartOnRayWithIgnoreList(
+            Ray.new(Camera.CFrame.Position, Part.Head.Position - Camera.CFrame.Position), IgnoreList)
+        if Hit and Hit:IsDescendantOf(Part) then
+     
+        return true
+        end
+        return false
+    else
+        return true
+    end
+end
+local function LocateTheseNiggas()
+    local players = game:GetService("Players")
+    local localPlayer = players.LocalPlayer
+    local closestPlayer
+    local closestDistance = math.huge
+    for _, player in ipairs(players:GetPlayers()) do
+        if player ~= localPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+     
+        if not AimlessLol.Combat.TriggerBot.TargetOnly or player == AimlessTables.Locals.Target and AimlessTables.Locals.IsTargetting then
+            local part = player.Character.HumanoidRootPart
+            local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
+            if onScreen then
+                local distanceToCenter = (TriggerBotFovCircle.Position - Vector2.new(screenPos.X, screenPos.Y)).Magnitude
+
+                if 
+ PartTrigguhVisible(player.Character) and distanceToCenter < closestDistance and distanceToCenter <= TriggerBotFovCircle.Radius then
+                    closestPlayer = player
+                    closestDistance = distanceToCenter
+                end
+            end
+        end
+        end
+   
+  end
+    return closestPlayer
+end
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    TriggerBotTarget = LocateTheseNiggas()
+    UpdateFOVCuh()
+    if AimlessLol.Combat.TriggerBot.Enabled then
+    if TriggerBotTarget and LocalPlayer.Character:FindFirstChildWhichIsA("Tool") ~= nil then
+    task.wait(AimlessLol.Combat.TriggerBot.Delay)
+    LocalPlayer.Character:FindFirstChildOfClass("Tool"):Activate()
+    end
+    end
+end)
+end
+
+
+local ZPred = tonumber(AimlessLol.Combat.Prediction.Horizontal)
+
+local placemarker = Instance.new("Part", game.Workspace)
+    spawn(function()
+        placemarker.Anchored = true
+        placemarker.CanCollide = false
+        placemarker.Size = Vector3.new(0, 0, 0)
+        placemarker.Transparency 
+ = 1
+    end)
+function makemarker(Parent, Adornee, Color, Size, Size2)
+    local e = Instance.new("BillboardGui", Parent)
+    e.Name = "PP"
+    e.Adornee = Adornee
+    e.Size = UDim2.new(Size, Size2, Size, Size2)
+    e.AlwaysOnTop = true
+    local a = Instance.new("Frame", e)
+    a.Size = UDim2.new(0.5, 0, 0.5, 0)
+    a.BackgroundTransparency = 0
+    a.BackgroundColor3 = Color
+    local z = Instance.new("UIStroke", a)
+    z.Thickness = 1.5
+    z.Color = Color3.new(255,255,255)
+    local g 
+ = Instance.new("UICorner", a)
+    g.CornerRadius = UDim.new(30, 30)
+    return(e)
+end
+
+makemarker(placemarker, placemarker, Color3.fromRGB(255,209,220), 0.8, 0)
+
+
+
+    --// Functions
+    do
+        --// Utility Functions
+        do
+            AimlessTables.Functions.WorldToScreen = function(Position: Vector3)
+                if not Position then return end
+
+                local ViewportPointPosition, OnScreen = 
+ Camera:WorldToViewportPoint(Position)
+                local ScreenPosition = Vector2.new(ViewportPointPosition.X, ViewportPointPosition.Y)
+                return {
+                    Position = ScreenPosition,
+                    OnScreen = OnScreen
+                }
+   
+          end
+
+            AimlessTables.Functions.Connection = function(ConnectionType: any, Function: any)
+                local Connection = ConnectionType:Connect(Function)
+                return Connection
+            end
+
+            AimlessTables.Functions.MoveMouse = function(Position: Vector2, SmoothingX: number, SmoothingY: number)
+       
+          local MousePosition = UserInputService:GetMouseLocation()
+
+                mousemoverel((Position.X - MousePosition.X) / SmoothingX, (Position.Y - MousePosition.Y) / SmoothingY)
+            end
+
+            AimlessTables.Functions.CreateDrawing = function(DrawingType: string, Properties: any)
+                local DrawingObject = Drawing.new(DrawingType)
+
+               
+  for Property, Value in pairs(Properties) do
+                    DrawingObject[Property] = Value
+                end
+                return DrawingObject
+            end
+
+            AimlessTables.Functions.WallCheck = function(Part: any)
+            
+     local RayCastParams = RaycastParams.new()
+                RayCastParams.FilterType = Enum.RaycastFilterType.Exclude
+                RayCastParams.IgnoreWater = true
+                RayCastParams.FilterDescendantsInstances = AimlessTables.AuraIgnoreFolder:GetChildren()
+
+                local CameraPosition = Camera.CFrame.Position
+                local Direction = (Part.Position 
+ - CameraPosition).Unit
+                local RayCastResult = workspace:Raycast(CameraPosition, Direction * 10000, RayCastParams)
+
+                return RayCastResult.Instance and RayCastResult.Instance == Part
+            end
+
+            AimlessTables.Functions.Create = function(ObjectType: string, Properties: any)
+                local Object = Instance.new(ObjectType)
+
+       
+          for Property, Value in pairs(Properties) do
+                    Object[Property] = Value
+                end
+                return Object
+            end
+
+            AimlessTables.Functions.GetGun = function(Player: any)
+    
+             local Info = {
+                    Tool = nil,
+                    Ammo = nil,
+                    IsGunEquipped = false
+                }
+
+   
+              local Tool = Player.Character:FindFirstChildWhichIsA("Tool")
+
+                if not Tool then return end
+
+                if game.GameId == 1958807588 then
+                    local ArmoryGun = Player.Information.Armory:FindFirstChild(Tool.Name)
+                    
+ if ArmoryGun then
+                        Info.Tool = Tool
+                        Info.Ammo = ArmoryGun.Ammo.Normal
+                        Info.IsGunEquipped = true
+                    
+ else
+                        for _, Object in pairs(Tool:GetChildren()) do
+                            if Object.Name:lower():find("ammo") and not Object.Name:lower():find("max") then
+                                Info.Tool = Tool
+    
+                             Info.IsGunEquipped = true
+                                Info.Ammo = Object
+                            end
+        
+                 end
+                    end
+                elseif game.GameId == 3634139746 then
+                    for _, Object in pairs(Tool:getdescendants()) do
+                   
+      if Object.Name:lower():find("ammo") and not Object.Name:lower():find("max") and not Object.Name:lower():find("no") then
+                            Info.Tool = Tool
+                            Info.Ammo = Object
+                           
+  Info.IsGunEquipped = true
+                        end
+                    end
+                else
+                    for _, Object in pairs(Tool:GetChildren()) do
+            
+             if Object.Name:lower():find("ammo") and not Object.Name:lower():find("max") then
+                            Info.Tool = Tool
+                            Info.IsGunEquipped = true
+                       
+      Info.Ammo = Object
+                        end
+                    end
+                end
+
+
+                return Info
+            end
+            
+            -- Functiile Beam si Impact (vizuale) au fost eliminate conform cererii.
+
+    
+          AimlessTables.Functions.GetClosestPlayerDamage = function(Position: Vector3, MaxRadius: number)
+                local Radius = MaxRadius
+                local ClosestPlayer
+
+                for PlayerName, Health in pairs(AimlessTables.Locals.PlayerHealth) do
+                    local Player = Players:FindFirstChild(PlayerName)
+      
+                if Player and Player.Character then
+                        local PlayerPosition = Player.Character.PrimaryPart.Position
+                        local Distance = (Position - PlayerPosition).Magnitude
+                        local CurrentHealth 
+ = Player.Character.Humanoid.Health
+                        if (Distance < Radius) and (CurrentHealth < Health) then
+                            Radius = Distance
+                            ClosestPlayer = Player
+       
+                  end
+                    end
+                end
+                return ClosestPlayer
+            end
+
+
+            AimlessTables.Functions.Effect = function(Part, Color)
+   
+              local Clone = AimlessTables.Locals.HitEffect[HitEffectsHAHAHHA]:Clone()
+                Clone.Parent = Part
+
+                for _, Effect in pairs(Clone:GetChildren()) do
+                    if Effect:IsA("ParticleEmitter") then
+                       
+  Effect.Color = ColorSequence.new({
+                            ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+                            ColorSequenceKeypoint.new(0.495, AimlessLol.Visuals.OnHit.Effect.Color),
+                            ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0)),
+      
+                   })
+                        Effect:Emit()
+                    end
+                end
+
+                task.delay(2, function()
+     
+                Clone:Destroy()
+                end)
+            end
+
+            AimlessTables.Functions.PlaySound = function(SoundId, Volume)
+                local Sound = Instance.new("Sound")
+                Sound.Parent = AimlessTables.AuraIgnoreFolder
+     
+            Sound.Volume = Volume
+                Sound.SoundId = SoundId
+
+                Sound:Play()
+
+                AimlessTables.Functions.Connection(Sound.Ended, function()
+                    Sound:Destroy()
+                
+ end)
+            end
+
+            AimlessTables.Functions.Hitcham = function(Player, Color)
+      local Character = Player.Character
+      local RootPart  = Character and Character:FindFirstChild('HumanoidRootPart')
+              Character.Archivable  = true
+              local Clone = Character:Clone()
+              Clone.Parent = EtherealParts
+  
+             Clone.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+              local highlight = Instance.new("Highlight")
+              highlight.Parent = Clone
+              highlight.FillColor = Color
+              highlight.OutlineColor = Color3.fromRGB(255,255,255)
+              highlight.OutlineTransparency = 0
+     
+          highlight.FillTransparency = 0.5
+              highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+              highlight.Adornee = Clone
+              for _, v in pairs(Clone:GetDescendants()) do
+                  if (v:IsA('MeshPart')) then
+                  
+    v.Material = Enum.Material.ForceField
+                      v.Color = Color
+                      v.CanCollide = false
+                      v.Anchored = true
+                      
+ v.CanQuery = false
+                      v.CanTouch = false
+                  end
+  
+                  if (v:IsA('Accessory') or v:IsA('Tool')) then
+                      v:Destroy()
+          
+         end
+              end
+  
+              for i,v in pairs(Character:GetDescendants()) do
+                  if (v:IsA('MeshPart')) then
+                      local ClonePart = Clone:FindFirstChild(v.Name)
+  
+           
+            if (ClonePart) then
+                          ClonePart.CFrame = v.CFrame
+                      end
+                  end
+              end
+  
+   
+            Clone:PivotTo(Character.PrimaryPart.CFrame + Vector3.new(LocalPlayer.Character.HumanoidRootPart.CFrame.lookVector.x * 1.5, 0, LocalPlayer.Character.HumanoidRootPart.CFrame.lookVector.z * 1.5))
+  
+              Character.Archivable = false
+              Debris:AddItem(Clone, 2)
+            end
+
+            AimlessTables.Functions.Rotate = function(Vector, Origin, Angle)
+                local CosA = math.cos(Angle)
+ 
+                local SinA = math.sin(Angle)
+                local X = Vector.X - Origin.X
+                local Y = Vector.Y - Origin.Y
+                local NewX = X * CosA - Y * SinA
+               
+  local NewY = X * SinA + Y * CosA
+                return Vector2.new(NewX + Origin.x, NewY + Origin.y)
+            end
+        end
+        --// General Functions
+        do
+            AimlessTables.Functions.GetClosestPlayerNumbah = function()
+                
+ local Radius = AimlessLol.Combat.AutoSelect.Enabled and AimlessLol.Combat.Fov.Radius or math.huge
+                local ClosestPlayer
+                local Mouse = UserInputService:GetMouseLocation()
+
+                for _, Player in pairs(Players:GetPlayers()) do
+                    if Player ~= LocalPlayer then
+            
+             --// Variables
+                        local ScreenPosition = AimlessTables.Functions.WorldToScreen(Player.Character.HumanoidRootPart.Position)
+                        local Distance = ((workspace.CurrentCamera.ViewportSize * 0.5) - ScreenPosition.Position).Magnitude
+
+                        --// OnScreen Check
+   
+                      if not ScreenPosition.OnScreen then continue end
+
+                        --// Checks
+                        if (AimlessLol.Combat.Checks.Enabled and (AimlessLol.Combat.Checks.Vehicle and Player.Character:FindFirstChild("[CarHitBox]")) or (AimlessLol.Combat.Checks.Knocked and Player.Character.BodyEffects["K.O"].Value == true) or (AimlessLol.Combat.Checks.Grabbed and Player.Character:FindFirstChild("GRABBING_CONSTRAINT")) or (AimlessLol.Combat.Checks.Crew and Player.DataFolder.Information.Crew.Value == LocalPlayer.DataFolder.Information.Crew.Value) or (AimlessLol.Combat.Checks.Wall and 
+ AimlessTables.Functions.WallCheck(Player.Character.PrimaryPart))) then continue end
+
+                        if (Distance <= Radius) then
+                            Radius = Distance
+                            ClosestPlayer = Player
+         
+                end
+                    end
+                end
+
+                return ClosestPlayer
+            end
+            AimlessTables.Functions.GetClosestPlayer = function()
+      
+           local Radius = AimlessLol.Combat.AutoSelect.Enabled and AimlessLol.Combat.Fov.Radius or math.huge
+                local ClosestPlayer
+                local Mouse = UserInputService:GetMouseLocation()
+
+                for _, Player in pairs(Players:GetPlayers()) do
+                    if Player ~= LocalPlayer then
+  
+                       --// Variables
+                        local ScreenPosition = AimlessTables.Functions.WorldToScreen(Player.Character.HumanoidRootPart.Position)
+                        local Distance = (Mouse - ScreenPosition.Position).Magnitude
+
+                     
+    --// OnScreen Check
+                        if not ScreenPosition.OnScreen then continue end
+
+                        --// Checks
+                        if (AimlessLol.Combat.Checks.Enabled and (AimlessLol.Combat.Checks.Vehicle and Player.Character:FindFirstChild("[CarHitBox]")) or (AimlessLol.Combat.Checks.Knocked and Player.Character.BodyEffects["K.O"].Value == true) or (AimlessLol.Combat.Checks.Grabbed and Player.Character:FindFirstChild("GRABBING_CONSTRAINT")) or 
+ (AimlessLol.Combat.Checks.Crew and Player.DataFolder.Information.Crew.Value == LocalPlayer.DataFolder.Information.Crew.Value) or (AimlessLol.Combat.Checks.Wall and AimlessTables.Functions.WallCheck(Player.Character.PrimaryPart))) then continue end
+
+                        if (Distance < Radius) then
+                            Radius = Distance
+                            ClosestPlayer = Player
+ 
+                end
+                    end
+                end
+
+                return ClosestPlayer
+            end
+
+            
+ AimlessTables.Functions.GetTargetPredictedPosition = function()
+                local BodyPart = AimlessTables.Locals.Target.Character[AimlessLol.Combat.AimPart]
+                local Velocity = AimlessLol.Combat.Resolver.Enabled and Vector3.new(AimlessTables.Locals.Resolver.ResolvedVelocity.X*AimlessLol.Combat.Prediction.Horizontal, math.clamp(AimlessTables.Locals.Resolver.ResolvedVelocity.Y,-10,50)*AimlessLol.Combat.Prediction.Vertical,AimlessTables.Locals.Resolver.ResolvedVelocity.Z*ZPred) or Vector3.new(AimlessTables.Locals.Target.Character.HumanoidRootPart.AssemblyLinearVelocity...
+-- (Continuarea scriptului a fost modificată pentru a elimina apelurile la Visuals care nu mai există)
+
+ AimlessTables.Functions.UpdateResolver = function()
+    if AimlessLol.Combat.Enabled and AimlessTables.Locals.Target and AimlessTables.Locals.Target.Character and AimlessLol.Combat.Resolver.Enabled and AimlessTables.Locals.Target.Character:FindFirstChild("HumanoidRootPart") then
+        local CurrentPosition = AimlessTables.Locals.Target.Character.HumanoidRootPart.Position
+        local NewTime = os.clock()
+        local TimeDifference = NewTime - AimlessTables.Locals.Resolver.OldTick
+        if TimeDifference == 0 then return end
+        local RawVelocity = (CurrentPosition - AimlessTables.Locals.Resolver.OldPos) / TimeDifference
+        AimlessTables.Locals.Resolver.ResolvedVelocity = AimlessTables.Locals.Resolver.ResolvedVelocity or RawVelocity
+        AimlessTables.Locals.Resolver.ResolvedVelocity = lerp(AimlessTables.Locals.Resolver.ResolvedVelocity, RawVelocity, AimlessLol.Combat.Resolver.Smoothness)
+        AimlessTables.Locals.Resolver.OldPos = CurrentPosition
+        AimlessTables.Locals.Resolver.OldTick = NewTime
+    end
+end
+
+AimlessTables.Functions.MouseAim = function()
+    if AimlessLol.Combat.Enabled and AimlessLol.Combat.Camera and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target then
+        local LalaPosition = (AimlessTables.Functions.GetTargetPredictedPosition().Position)
+        Smoothness = tonumber(AimlessLol.Combat.Smoothing.Horizontal)
+        LookPosition = CFrame.new(CC.CFrame.p, LalaPosition)
+        CC.CFrame = CC.CFrame:Lerp(LookPosition, Smoothness, Enum.EasingStyle[AimlessLol.Combat.EasingStyle], Enum.EasingDirection[AimlessLol.Combat.EasingDirection])
+    end
+end
+
+AimlessTables.Functions.UpdateFieldOfView = function()
+    AimlessTables.Utility.Drawings["FieldOfViewVisualizer"].Visible = AimlessLol.Combat.Enabled and AimlessLol.Combat.AutoSelect.Enabled and AimlessLol.Combat.Fov.Visualize.Enabled
+    AimlessTables.Utility.Drawings["FieldOfViewVisualizer"].Filled = false
+    AimlessTables.Utility.Drawings["FieldOfViewVisualizer"].Color = AimlessLol.Combat.Fov.Visualize.Color
+    AimlessTables.Utility.Drawings["FieldOfViewVisualizer"].Radius = AimlessLol.Combat.Fov.Radius
+    AimlessTables.Utility.Drawings["FieldOfViewVisualizer"].Position = workspace.CurrentCamera.ViewportSize * 0.5
+end
+
+-- Funcțiile pentru dot/tracer/chams au fost eliminate.
+
+AimlessTables.Functions.GunAim = function()
+    local CurrentGun = AimlessTables.Functions.GetGun(LocalPlayer)
+    if not CurrentGun then
+        for _, Connection in pairs(AimlessTables.Connections.GunConnections) do
+            Connection:Disconnect()
+        end
+        AimlessTables.Connections.GunConnections = {}
+    end
+    if not AimlessTables.Connections.GunConnections["GunActivated"] and AimlessLol.Combat.Enabled and AimlessLol.Combat.Silent and AimlessTables.Locals.AntiAimViewer.MouseRemoteFound then
+        AimlessTables.Connections.GunConnections["GunActivated"] = AimlessTables.Functions.Connection(CurrentGun.Tool.Activated, function()
+            if AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target then
+                if AimlessLol.Combat.AntiAimViewer then
+                    local Arguments = AimlessTables.Locals.AntiAimViewer.MouseRemoteArgs
+                    Arguments[AimlessTables.Locals.AntiAimViewer.MouseRemotePositionIndex] = (AimlessTables.Functions.GetTargetPredictedPosition().Position)
+                    AimlessTables.Locals.AntiAimViewer.MouseRemote:FireServer(unpack(Arguments))
+                end
+            end
+        end)
+    end
+end
+
+AimlessTables.Functions.HitShit = function()
+    if WOAHHH and NEINIGGANEINEI then
+        local NIGGAAA = WOAHHH
+        if AimlessLol.Visuals.OnHit.Enabled then
+            local GRAHGRAHGRAHKEEPITASTACK = AimlessTables.Functions.GetClosestPlayerDamage(NIGGAAA[NEINIGGANEINEI], 20)
+            if GRAHGRAHGRAHKEEPITASTACK then
+                if AimlessLol.Visuals.OnHit.Sound.Enabled then
+                    local Sound = string.format("hitsounds_stuff/%s", AimlessLol.Visuals.OnHit.Sound.Value)
+                    AimlessTables.Functions.PlaySound(getcustomasset(Sound), AimlessLol.Visuals.OnHit.Sound.Volume)
+                end
+                if AimlessLol.Visuals.OnHit.Effect.Enabled then
+                    AimlessTables.Functions.Effect(GRAHGRAHGRAHKEEPITASTACK.Character.HumanoidRootPart, AimlessLol.Visuals.OnHit.Effect.Color)
+                end
+                if AimlessLol.Visuals.OnHit.Chams.Enabled then
+                    AimlessTables.Functions.Hitcham(GRAHGRAHGRAHKEEPITASTACK, AimlessLol.Visuals.OnHit.Chams.Color)
+                end
+            end
+        end
+    end
+end
+
+AimlessTables.Functions.Air = function()
+    if AimlessLol.Combat.Enabled and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target 
+and AimlessLol.Combat.Air.Enabled then
+        local Humanoid = AimlessTables.Locals.Target.Character.Humanoid
+        if Humanoid:GetState() == Enum.HumanoidStateType.Freefall then
+            if AimlessLol.Combat.BetaAirshot then ZPred = 0 end
+            AimlessTables.Locals.JumpOffset = AimlessLol.Combat.Air.JumpOffset.Enabled and AimlessLol.Combat.Air.JumpOffset.Offset or AimlessTables.Locals.JumpOffset
+        else
+            ZPred = AimlessLol.Combat.Prediction.Horizontal
+            AimlessTables.Locals.JumpOffset = 0
+        end
+    end
+end
+
+AimlessTables.Functions.World = function()
+    if AimlessLol.Visuals.World.Enabled then
+        if AimlessLol.Visuals.World.Fog.Enabled then
+            Lighting.FogColor = AimlessLol.Visuals.World.Fog.Color
+            Lighting.FogEnd = AimlessLol.Visuals.World.Fog.End
+            Lighting.FogStart = AimlessLol.Visuals.World.Fog.Start
+        else
+            Lighting.FogColor = AimlessTables.Locals.World.FogColor
+            Lighting.FogEnd = AimlessTables.Locals.World.FogEnd
+            Lighting.FogStart = AimlessTables.Locals.World.FogStart
+        end
+        if AimlessLol.Visuals.World.Ambient.Enabled then
+            Lighting.Ambient = AimlessLol.Visuals.World.Ambient.Color
+        else
+            Lighting.Ambient = AimlessTables.Locals.World.Ambient
+        end
+        if AimlessLol.Visuals.World.Brightness.Enabled then
+            Lighting.Brightness = AimlessLol.Visuals.World.Brightness.Value
+        else
+            Lighting.Brightness = AimlessTables.Locals.World.Brightness
+        end
+        if AimlessLol.Visuals.World.ClockTime.Enabled then
+            Lighting.ClockTime = AimlessLol.Visuals.World.ClockTime.Value
+        else
+            Lighting.ClockTime = AimlessTables.Locals.World.ClockTime
+        end
+        if AimlessLol.Visuals.World.WorldExposure.Enabled then
+            Lighting.ExposureCompensation = AimlessLol.Visuals.World.WorldExposure.Value
+        else
+            Lighting.ExposureCompensation = AimlessTables.Locals.World.ExposureCompensation
+        end
+    end
+end
+
+AimlessTables.Functions.VelocitySpoofer = function()
+    local Type = AimlessLol.AntiAim.VelocitySpoofer.Type
+    local HumanoidRootPart = LocalPlayer.Character.HumanoidRootPart
+    local ShowVisualizerDot = AimlessLol.AntiAim.VelocitySpoofer.Visualize.Enabled and AimlessLol.AntiAim.VelocitySpoofer.Type ~= "Prediction Breaker"
+    AimlessTables.Utility.Drawings["VelocityDot"].Visible = ShowVisualizerDot
+    if AimlessLol.AntiAim.VelocitySpoofer.Enabled then
+        local Velocity = HumanoidRootPart.AssemblyLinearVelocity
+        if Type == "Underground" then
+            HumanoidRootPart.Velocity = Vector3.new(AimlessLol.AntiAim.VelocitySpoofer.Yaw, -100, AimlessLol.AntiAim.VelocitySpoofer.Roll)
+        elseif Type == "Offset" then
+            HumanoidRootPart.Velocity = HumanoidRootPart.Velocity + Vector3.new(AimlessLol.AntiAim.VelocitySpoofer.Yaw, AimlessLol.AntiAim.VelocitySpoofer.Pitch, AimlessLol.AntiAim.VelocitySpoofer.Roll)
+        elseif Type == "Custom" then
+            HumanoidRootPart.Velocity = Vector3.new(AimlessLol.AntiAim.VelocitySpoofer.Yaw, AimlessLol.AntiAim.VelocitySpoofer.Pitch, AimlessLol.AntiAim.VelocitySpoofer.Roll)
+        elseif Type == "Prediction Breaker" then
+            HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+        end
+        if ShowVisualizerDot then
+            local ScreenPosition = AimlessTables.Functions.WorldToScreen(LocalPlayer.Character.HumanoidRootPart.Position + LocalPlayer.Character.HumanoidRootPart.Velocity * AimlessLol.AntiAim.VelocitySpoofer.Visualize.Prediction)
+            AimlessTables.Utility.Drawings["VelocityDot"].Position = ScreenPosition.Position
+            AimlessTables.Utility.Drawings["VelocityDot"].Color = AimlessLol.AntiAim.VelocitySpoofer.Visualize.Color
+        end
+        RunService.RenderStepped:Wait()
+        HumanoidRootPart.Velocity = Velocity
+    end
+end
+
+AimlessTables.Functions.CSync = function()
+    AimlessTables.Utility.Drawings["CFrameVisualize"].Parent = AimlessLol.AntiAim.CSync.Visualize.Enabled and AimlessLol.AntiAim.CSync.Enabled and AimlessTables.AuraIgnoreFolder or nil
+    if AimlessLol.AntiAim.CSync.Enabled then
+        local Type = AimlessLol.AntiAim.CSync.Type
+        local FakeCFrame = LocalPlayer.Character.HumanoidRootPart.CFrame
+        AimlessTables.Locals.SavedCFrame = LocalPlayer.Character.HumanoidRootPart.CFrame
+        if Type == "Target Strafe" and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target and AimlessLol.Combat.Enabled then
+            local CurrentTime = tick()
+            FakeCFrame = CFrame.new(AimlessTables.Locals.Target.Character.HumanoidRootPart.Position) * CFrame.Angles(0, 2 * math.pi * CurrentTime * AimlessLol.AntiAim.CSync.TargetStrafe.Speed % (2 * math.pi), 0) * CFrame.new(0, AimlessLol.AntiAim.CSync.TargetStrafe.Height, AimlessLol.AntiAim.CSync.TargetStrafe.Distance)
+        elseif Type == "Random Target" and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target and AimlessLol.Combat.Enabled then
+            local RandomAngle = math.random(0, 360)
+            FakeCFrame = CFrame.new(AimlessTables.Locals.Target.Character.HumanoidRootPart.Position) * CFrame.Angles(0, math.rad(RandomAngle), 0) * CFrame.new(0, 0, AimlessLol.AntiAim.CSync.RandomDistance)
+        elseif Type == "Random" then
+            FakeCFrame = CFrame.new(LocalPlayer.Character.HumanoidRootPart.Position) * CFrame.Angles(0, math.rad(RandomAngle), 0) * CFrame.new(0, 0, AimlessLol.AntiAim.CSync.RandomDistance)
+        elseif Type == "Custom" then
+            FakeCFrame = CFrame.new(LocalPlayer.Character.HumanoidRootPart.Position) * CFrame.new(AimlessLol.AntiAim.CSync.Custom.X, AimlessLol.AntiAim.CSync.Custom.Y, AimlessLol.AntiAim.CSync.Custom.Z)
+        end
+        LocalPlayer.Character.HumanoidRootPart.CFrame = FakeCFrame
+    end
+end
+
+AimlessTables.Functions.Network = function()
+    if AimlessLol.AntiAim.Network.Enabled then
+        if LocalPlayer.Character.Humanoid.MoveDirection.Magnitude > 0 and not AimlessLol.AntiAim.Network.WalkingCheck or AimlessLol.AntiAim.Network.WalkingCheck and LocalPlayer.Character.Humanoid.MoveDirection.Magnitude == 0 then
+            local CurrentTick = tick()
+            if CurrentTick - AimlessTables.Locals.NetworkPreviousTick >= AimlessLol.AntiAim.Network.Amount then
+                game:GetService("RunService").Stepped:Wait()
+                AimlessTables.Locals.NetworkPreviousTick = tick()
+                AimlessTables.Locals.NetworkShouldSleep = false
+            else
+                AimlessTables.Locals.NetworkShouldSleep = true
+                game:GetService("RunService").Stepped:Wait()
+            end
+        end
+    end
+end
+
+AimlessTables.Functions.FFlagDesync = function()
+    if AimlessLol.AntiAim.FFlagDesync.Enabled then
+        for _, FFlag in pairs(AimlessLol.AntiAim.FFlagDesync.FFlags) do
+            setfflag(FFlag, AimlessLol.AntiAim.FFlagDesync.Amount)
+        end
+        if AimlessLol.AntiAim.FFlagDesync.SetNew then
+            setfflag("S2PhysicsSenderRate", AimlessLol.AntiAim.FFlagDesync.SetNewAmount)
+        end
+    end
+end
+
+AimlessTables.Functions.Spectate = function()
+    if AimlessLol.Combat.Spectate and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target then
+        Camera.CameraSubject = AimlessTables.Locals.Target.Character.Humanoid
+    else
+        Camera.CameraSubject = LocalPlayer.Character.Humanoid
+    end
+end
+
+--// Drawing objects (Vizualele eliminate)
+AimlessTables.Utility.Drawings["FieldOfViewVisualizer"] = AimlessTables.Functions.CreateDrawing("Circle", { Visible = AimlessLol.Combat.Fov.Visualize.Enabled, Color = AimlessLol.Combat.Fov.Visualize.Color, Radius = AimlessLol.Combat.Fov.Radius })
+AimlessTables.Utility.Drawings["VelocityDot"] = AimlessTables.Functions.CreateDrawing("Circle", { Visible = false, Color = AimlessLol.AntiAim.VelocitySpoofer.Visualize.Color, Radius = 6, Filled = true })
+
+--// Hit Effects (Păstrate)
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Bubble"] = Attachment 
+local Attachment2 = Instance.new("Attachment", Part) 
+local Glow = Instance.new("ParticleEmitter") 
+Glow.Name = "Glow" 
+Glow.Lifetime = NumberRange.new(0.3, 0.3) 
+Glow.Transparency = NumberSequence.new(0, 0.25, 1) 
+Glow.Color = ColorSequence.new(Color3.fromRGB(115, 201, 255)) 
+Glow.Speed = NumberRange.new(0, 0) 
+Glow.Brightness = 3 
+Glow.Size = NumberSequence.new(0, 11.6261358) 
+Glow.Enabled = false 
+Glow.ZOffset = -0.0565939 
+Glow.Rate = 50 
+Glow.Texture = "rbxassetid://8708637750" 
+local Gradient1 = Instance.new("ParticleEmitter") 
+Gradient1.Name = "Gradient1" 
+Gradient1.Lifetime = NumberRange.new(0.3, 0.3) 
+Gradient1.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(1, 1)}) 
+Gradient1.Color = ColorSequence.new(Color3.fromRGB(115, 201, 255)) 
+Gradient1.Speed = NumberRange.new(0, 0) 
+Gradient1.Brightness = 6 
+Gradient1.Size = NumberSequence.new(0, 11.6261358) 
+Gradient1.Enabled = false 
+Gradient1.ZOffset = 0.9187313 
+Gradient1.Rate = 50 
+Gradient1.Texture = "rbxassetid://8196169974" 
+Gradient1.Parent = Attachment 
+local Shards = Instance.new("ParticleEmitter") 
+Shards.Name = "Shards" 
+Shards.Lifetime = NumberRange.new(0.19, 0.7) 
+Shards.SpreadAngle = Vector2.new(-90, 90) 
+Shards.Color = ColorSequence.new(Color3.fromRGB(108, 184, 255)) 
+Shards.Drag = 10 
+Shards.VelocitySpread = -90 
+Shards.Squash = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5705521, 0.4125001), NumberSequenceKeypoint.new(1, -0.9375)}) 
+Shards.Speed = NumberRange.new(97.7530136, 146.9970093) 
+Shards.Brightness = 
+4 
+Shards.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.284774, 1.2389833, 0.1534118), NumberSequenceKeypoint.new(1, 0)}) 
+Shards.Enabled = false 
+Shards.Acceleration = Vector3.new(0, -56.961341857910156, 0) 
+Shards.ZOffset = 0.5705321 
+Shards.Rate = 50 
+Shards.Texture = "rbxassetid://8030734851" 
+Shards.Rotation = NumberRange.new(90, 90) 
+Shards.Orientation = Enum.ParticleOrientation.VelocityParallel 
+Shards.Parent = Attachment 
+local Specs = Instance.new("ParticleEmitter") 
+Specs.Name = "Specs" 
+Specs.Lifetime = NumberRange.new(0.19, 0.7) 
+Specs.SpreadAngle = Vector2.new(-90, 90) 
+Specs.Color = ColorSequence.new(Color3.fromRGB(108, 184, 255)) 
+Specs.Drag = 12 
+Specs.VelocitySpread = 90 
+Specs.Speed = NumberRange.new(36.7492523, 146.9970093) 
+Specs.Brightness = 7 
+Specs.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.200774, 2.0311937, 0.4363973), NumberSequenceKeypoint.new(1, 0)}) 
+Specs.Enabled = false 
+Specs.Acceleration = Vector3.new(0, 36.74925231933594, 0) 
+Specs.Rate = 50 
+Specs.Texture = "rbxassetid://8030760338" 
+Specs.EmissionDirection = Enum.NormalId.Left 
+Specs.Parent = Attachment2 
+local Specs2 = Instance.new("ParticleEmitter") 
+Specs2.Name = "Specs2" 
+Specs2.Lifetime = NumberRange.new(0.19, 0.7) 
+Specs2.SpreadAngle = Vector2.new(-90, 90) 
+Specs2.Color = ColorSequence.new(Color3.fromRGB(108, 184, 255)) 
+Specs2.Drag = 12 
+Specs2.VelocitySpread = 90 
+Specs2.Speed 
+= NumberRange.new(36.7492523, 146.9970093) 
+Specs2.Brightness = 7 
+Specs2.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.200774, 2.0311937, 0.4363973), NumberSequenceKeypoint.new(1, 0)}) 
+Specs2.Enabled = false 
+Specs2.Acceleration = Vector3.new(0, 36.74925231933594, 0) 
+Specs2.Rate = 50 
+Specs2.Texture = "rbxassetid://8030760338" 
+Specs2.EmissionDirection = Enum.NormalId.Right 
+Specs2.Parent = Attachment 
+local Specs21 = Instance.new("ParticleEmitter") 
+Specs21.Name = "Specs2" 
+Specs21.Lifetime = NumberRange.new(0.19, 1.35) 
+Specs21.SpreadAngle = Vector2.new(90, -90) 
+Specs21.Color = ColorSequence.new(Color3.fromRGB(106, 171, 255)) 
+Specs21.Drag = 12 
+Specs21.VelocitySpread = 90 
+Specs21.Speed = NumberRange.new(42.2616425, 73.4985046) 
+Specs21.Brightness = 6 
+Specs21.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.216774, 0.5721694, 0.1855686), NumberSequenceKeypoint.new(1, 0)}) 
+Specs21.Enabled = false 
+Specs21.Acceleration = Vector3.new(0, -20.21208953857422, 0) 
+Specs21.ZOffset = 0.5144895 
+Specs21.Rate = 50 
+Specs21.Texture = "rbxassetid://8030760338" 
+Specs21.EmissionDirection = Enum.NormalId.Left 
+Specs21.Parent = Attachment2 
+Part.Parent = workspace 
+end 
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Crescent Slash"] = Attachment 
+local Slash = Instance.new("ParticleEmitter") 
+Slash.Name = "Slash" 
+Slash.Lifetime = NumberRange.new(0.2, 0.45) 
+Slash.SpreadAngle = Vector2.new(-360, 360) 
+Slash.Transparency = NumberSequence.new(0, 0.25, 1) 
+Slash.Color = ColorSequence.new(Color3.fromRGB(144, 96, 255)) 
+Slash.Drag = 1 
+Slash.VelocitySpread = 360 
+Slash.Speed = NumberRange.new(0.0036749, 0.0036749) 
+Slash.Brightness = 2.0999999 
+Slash.Size = NumberSequence.new(6.9680691, 9.9213123) 
+Slash.Enabled = false 
+Slash.ZOffset = 0.4777403 
+Slash.Rate = 50 
+Slash.Texture = "rbxassetid://9484012464" 
+Slash.RotSpeed = NumberRange.new(-150, -150) 
+Slash.FlipbookMode = Enum.ParticleFlipbookMode.OneShot 
+Slash.Rotation = NumberRange.new(50, 50) 
+Slash.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Slash.Parent = Attachment 
+local Crescents = Instance.new("ParticleEmitter") 
+Crescents.Name = "Crescents" 
+Crescents.Lifetime = NumberRange.new(0.19, 0.38) 
+Crescents.SpreadAngle = Vector2.new(-360, 
+360) 
+Crescents.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1932907, 0.6500001), NumberSequenceKeypoint.new(1, 1)}) 
+Crescents.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(144, 96, 255)), ColorSequenceKeypoint.new(0.3160622, Color3.fromRGB(160, 96, 255)), ColorSequenceKeypoint.new(0.5146805, Color3.fromRGB(154, 82, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 96, 255))}) 
+Crescents.VelocitySpread = -360 
+Crescents.Speed = NumberRange.new(0.0826858, 0.0826858) 
+Crescents.Brightness = 4 
+Crescents.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.398774, 8.8026266, 2.2834616), NumberSequenceKeypoint.new(1, 11.477972, 1.860431)}) 
+Crescents.Enabled = false 
+Crescents.ZOffset = 0.4542207 
+Crescents.Rate = 50 
+Crescents.Texture = "rbxassetid://12509373457" 
+Crescents.RotSpeed = NumberRange.new(800, 1000) 
+Crescents.Rotation = NumberRange.new(-360, 360) 
+Crescents.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Crescents.Parent = Attachment 
+Part.Parent = workspace 
+end 
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Atomic Effects"] = Attachment 
+local Crescents = Instance.new("ParticleEmitter") 
+Crescents.Name = "Crescents" 
+Crescents.Lifetime = NumberRange.new(0.19, 0.38) 
+Crescents.SpreadAngle = Vector2.new(-360, 
+360) 
+Crescents.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1932907, 0.6500001), NumberSequenceKeypoint.new(1, 1)}) 
+Crescents.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(144, 96, 255)), ColorSequenceKeypoint.new(0.3160622, Color3.fromRGB(160, 96, 255)), ColorSequenceKeypoint.new(0.5146805, Color3.fromRGB(154, 82, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 96, 255))}) 
+Crescents.VelocitySpread = -360 
+Crescents.Speed = NumberRange.new(0.0826858, 0.0826858) 
+Crescents.Brightness = 4 
+Crescents.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.398774, 8.8026266, 2.2834616), NumberSequenceKeypoint.new(1, 11.477972, 1.860431)}) 
+Crescents.Enabled = false 
+Crescents.ZOffset = 0.4542207 
+Crescents.Rate = 50 
+Crescents.Texture = "rbxassetid://12509373457" 
+Crescents.RotSpeed = NumberRange.new(800, 1000) 
+Crescents.Rotation = NumberRange.new(-360, 360) 
+Crescents.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Crescents.Parent = Attachment 
+Part.Parent = workspace 
+end
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Cum"] = Attachment 
+local Slash = Instance.new("ParticleEmitter") 
+Slash.Name = "Slash" 
+Slash.Lifetime = NumberRange.new(0.2, 0.45) 
+Slash.SpreadAngle = Vector2.new(-360, 360) 
+Slash.Transparency = NumberSequence.new(0, 0.25, 1) 
+Slash.Color = ColorSequence.new(Color3.fromRGB(144, 96, 255)) 
+Slash.Drag = 1 
+Slash.VelocitySpread = 360 
+Slash.Speed = NumberRange.new(0.0036749, 0.0036749) 
+Slash.Brightness = 2.0999999 
+Slash.Size = NumberSequence.new(6.9680691, 9.9213123) 
+Slash.Enabled = false 
+Slash.ZOffset = 0.4777403 
+Slash.Rate = 50 
+Slash.Texture = "rbxassetid://9484012464" 
+Slash.RotSpeed = NumberRange.new(-150, -150) 
+Slash.FlipbookMode = Enum.ParticleFlipbookMode.OneShot 
+Slash.Rotation = NumberRange.new(50, 50) 
+Slash.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Slash.Parent = Attachment 
+local Crescents = Instance.new("ParticleEmitter") 
+Crescents.Name = "Crescents" 
+Crescents.Lifetime = NumberRange.new(0.19, 0.38) 
+Crescents.SpreadAngle = Vector2.new(-360, 360) 
+Crescents.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1932907, 0.6500001), NumberSequenceKeypoint.new(1, 1)}) 
+Crescents.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(144, 96, 255)), ColorSequenceKeypoint.new(0.3160622, Color3.fromRGB(160, 96, 255)), ColorSequenceKeypoint.new(0.5146805, Color3.fromRGB(154, 82, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 96, 255))}) 
+Crescents.VelocitySpread = -360 
+Crescents.Speed = NumberRange.new(0.0826858, 0.0826858) 
+Crescents.Brightness = 4 
+Crescents.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.398774, 8.8026266, 2.2834616), NumberSequenceKeypoint.new(1, 11.477972, 1.860431)}) 
+Crescents.Enabled = false 
+Crescents.ZOffset = 0.4542207 
+Crescents.Rate = 50 
+Crescents.Texture = "rbxassetid://12509373457" 
+Crescents.RotSpeed = NumberRange.new(800, 1000) 
+Crescents.Rotation = NumberRange.new(-360, 360) 
+Crescents.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Crescents.Parent = Attachment 
+Part.Parent = workspace 
+end
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Explosion"] = Attachment 
+local Blast = Instance.new("ParticleEmitter") 
+Blast.Name = "Blast" 
+Blast.Lifetime = NumberRange.new(0.19, 0.38) 
+Blast.SpreadAngle = Vector2.new(-360, 360) 
+Blast.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1932907, 0.6500001), NumberSequenceKeypoint.new(1, 1)}) 
+Blast.Color = ColorSequence.new(Color3.fromRGB(255, 144, 96)) 
+Blast.VelocitySpread = 360 
+Blast.Speed = NumberRange.new(0.0826858, 0.0826858) 
+Blast.Brightness = 4 
+Blast.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.398774, 8.8026266, 2.2834616), NumberSequenceKeypoint.new(1, 11.477972, 1.860431)}) 
+Blast.Enabled = false 
+Blast.ZOffset = 0.4542207 
+Blast.Rate = 50 
+Blast.Texture = "rbxassetid://12509373457" 
+Blast.RotSpeed = NumberRange.new(800, 1000) 
+Blast.Rotation = NumberRange.new(-360, 360) 
+Blast.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Blast.Parent = Attachment 
+Part.Parent = workspace 
+end
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Slash"] = Attachment 
+local Slash = Instance.new("ParticleEmitter") 
+Slash.Name = "Slash" 
+Slash.Lifetime = NumberRange.new(0.2, 0.45) 
+Slash.SpreadAngle = Vector2.new(-360, 360) 
+Slash.Transparency = NumberSequence.new(0, 0.25, 1) 
+Slash.Color = ColorSequence.new(Color3.fromRGB(144, 96, 255)) 
+Slash.Drag = 1 
+Slash.VelocitySpread = 360 
+Slash.Speed = NumberRange.new(0.0036749, 0.0036749) 
+Slash.Brightness = 2.0999999 
+Slash.Size = NumberSequence.new(6.9680691, 9.9213123) 
+Slash.Enabled = false 
+Slash.ZOffset = 0.4777403 
+Slash.Rate = 50 
+Slash.Texture = "rbxassetid://9484012464" 
+Slash.RotSpeed = NumberRange.new(-150, -150) 
+Slash.FlipbookMode = Enum.ParticleFlipbookMode.OneShot 
+Slash.Rotation = NumberRange.new(50, 50) 
+Slash.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Slash.Parent = Attachment 
+local Crescents = Instance.new("ParticleEmitter") 
+Crescents.Name = "Crescents" 
+Crescents.Lifetime = NumberRange.new(0.19, 0.38) 
+Crescents.SpreadAngle = Vector2.new(-360, 360) 
+Crescents.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1932907, 0.6500001), NumberSequenceKeypoint.new(1, 1)}) 
+Crescents.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(144, 96, 255)), ColorSequenceKeypoint.new(0.3160622, Color3.fromRGB(160, 96, 255)), ColorSequenceKeypoint.new(0.5146805, Color3.fromRGB(154, 82, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 96, 255))}) 
+Crescents.VelocitySpread = -360 
+Crescents.Speed = NumberRange.new(0.0826858, 0.0826858) 
+Crescents.Brightness = 4 
+Crescents.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.398774, 8.8026266, 2.2834616), NumberSequenceKeypoint.new(1, 11.477972, 1.860431)}) 
+Crescents.Enabled = false 
+Crescents.ZOffset = 0.4542207 
+Crescents.Rate = 50 
+Crescents.Texture = "rbxassetid://12509373457" 
+Crescents.RotSpeed = NumberRange.new(800, 1000) 
+Crescents.Rotation = NumberRange.new(-360, 360) 
+Crescents.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+Crescents.Parent = Attachment 
+Part.Parent = workspace 
+end
+do 
+local Part = Instance.new("Part") 
+Part.Parent = ReplicatedStorage 
+local Attachment = Instance.new("Attachment") 
+Attachment.Name = "Attachment" 
+Attachment.Parent = Part 
+AimlessTables.Locals.HitEffect["Nova Impact"] = Attachment 
+local ParticleEmitter = Instance.new("ParticleEmitter") 
+ParticleEmitter.Name 
+= "ParticleEmitter" 
+ParticleEmitter.Acceleration = Vector3.new(0, 0, 1) 
+ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 144, 96)) 
+ParticleEmitter.Drag = 1 
+ParticleEmitter.VelocitySpread = 360 
+ParticleEmitter.Speed = NumberRange.new(0.0036749, 0.0036749) 
+ParticleEmitter.Brightness = 2.0999999 
+ParticleEmitter.Size = NumberSequence.new(6.9680691, 9.9213123) 
+ParticleEmitter.Enabled = false 
+ParticleEmitter.ZOffset = 0.4777403 
+ParticleEmitter.Rate = 50 
+ParticleEmitter.Texture = "rbxassetid://9484012464" 
+ParticleEmitter.RotSpeed = NumberRange.new(-150, -150) 
+ParticleEmitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot 
+ParticleEmitter.Rotation = NumberRange.new(50, 50) 
+ParticleEmitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular 
+ParticleEmitter.Parent = Attachment 
+Part.Parent = workspace 
+end
+-- Hook logic (kept, renamed)
+do
+local __index = hookmetamethod(game, "__index", newcclosure(function(Self, Index) if not checkcaller() and Index == "Character" and Self:IsA("Player") and Self ~= game.Players.LocalPlayer then return coroutine.yield(coroutine.running()) or Self end return __index(Self, Index) end))
+__namecall = hookmetamethod(game, "__namecall", newcclosure(function(Self, ...) local Arguments = {...} local Method = tostring(getnamecallmethod()) if not checkcaller() and Method == "FireServer" then for _, Argument in pairs(Arguments) do if typeof(Argument) == "Vector3" then AimlessTables.Locals.AntiAimViewer.MouseRemote = Self AimlessTables.Locals.AntiAimViewer.MouseRemoteFound = true WOAHHH = Arguments AimlessTables.Locals.AntiAimViewer.MouseRemoteArgs = Arguments AimlessTables.Locals.AntiAimViewer.MouseRemotePositionIndex = _ NEINIGGANEINEI = _ if AimlessLol.Combat.Enabled and AimlessLol.Combat.Silent and not AimlessLol.Combat.AntiAimViewer and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target and not AimlessLol.Combat.UseIndex then Arguments[_] = (AimlessTables.Functions.GetTargetPredictedPosition().Position) end return __namecall(Self, unpack(Arguments)) end end end return __namecall(Self, ...) end))
+local Sexy = {} local ClientThinf = game:GetService("Players").LocalPlayer Sexy[1] = hookmetamethod(ClientThinf:GetMouse(), "__index", newcclosure(function(self, index) if 
+index == "Hit" and AimlessLol.Combat.Enabled and AimlessLol.Combat.Silent and not AimlessLol.Combat.AntiAimViewer and AimlessTables.Locals.IsTargetting and AimlessTables.Locals.Target and AimlessLol.Combat.UseIndex then local position = CFrame.new((AimlessTables.Functions.GetTargetPredictedPosition().Position)) return position end return Sexy[1](self, index) end)) end 
+
+-- Secțiunea GUI - (Păstrată doar World și On Hit/Hitsound)
+local AimlessGui = nil -- Presupunere: AimlessGui este definit anterior în scriptul tău (în afara acestui fișier)
+
+if AimlessGui then
+    
+    local VISUALS_TAB = AimlessGui:Tab("Visuals") -- Presupunând o tab Visuals
+    
+    local wrldstff = VISUALS_TAB:Section({Name = "World", Side = "Left", Size = 225}) -- Secțiunea World (păstrată)
+
+    wrldstff:Toggle({Name = "Enabled", Callback = function(v) AimlessLol.Visuals.World.Enabled = v end})
+    wrldstff:Toggle({Name = "Fog", Callback = function(v) AimlessLol.Visuals.World.Fog.Enabled = v end}):Colorpicker({Name = "Color", Default = Color3.fromRGB(255,209,220), Callback = function(v) AimlessLol.Visuals.World.Fog.Color = v end}):Textbox({Name = "End", Default = "1000", Callback = function(v) AimlessLol.Visuals.World.Fog.End = v end}):Textbox({Name = "Start", Default = "10000", Callback = function(v) AimlessLol.Visuals.World.Fog.Start = v end})
+    wrldstff:Toggle({Name = "Ambient", Callback = function(v) AimlessLol.Visuals.World.Ambient.Enabled = v end}):Colorpicker({Name = "Color", Default = Color3.fromRGB(255,209,220), Callback = function(v) AimlessLol.Visuals.World.Ambient.Color = v end})
+    wrldstff:Toggle({Name = "Brightness", Callback = function(v) AimlessLol.Visuals.World.Brightness.Enabled = v end})
+    wrldstff:Textbox({Name = "Brightness Amount", Default = "0", Callback = function(v) AimlessLol.Visuals.World.Brightness.Value = v end})
+    wrldstff:Toggle({Name = "Clock Time", Callback = function(v) AimlessLol.Visuals.World.ClockTime.Enabled = v end})
+    wrldstff:Textbox({Name = "Clock Time", Default = "1", Callback = function(v) AimlessLol.Visuals.World.ClockTime.Value = v end})
+    wrldstff:Toggle({Name = "World Exposure", Callback = function(v) AimlessLol.Visuals.World.WorldExposure.Enabled = v end})
+    wrldstff:Textbox({Name = "World Exposure Amount", Default = "-0.1", Callback = function(v) AimlessLol.Visuals.World.WorldExposure.Value = v end})
+
+
+    local onhtstff = VISUALS_TAB:Section({Name = "On Hit Effect", Side = "Right", Size = 225}) -- Secțiunea On Hit (păstrată, inclusiv Hitsound)
+
+    onhtstff:Toggle({Name = "Enabled", Callback = function(v) AimlessLol.Visuals.OnHit.Enabled = v end})
+
+    onhtstff:Toggle({Name = "Effect", Callback = function(v) AimlessLol.Visuals.OnHit.Effect.Enabled = v end}):Colorpicker({Name = "Color", Default = Color3.fromRGB(0, 0, 139), Callback = function(v) AimlessLol.Visuals.OnHit.Effect.Color = v end}) -- Culoare schimbată în albastru închis
+
+    onhtstff:List({
+        Name = "Hit Effect",
+        Options = {"Bubble","Slash","Crescent Slash","Cum","Explosion","Slash","Atomic Effects"},
+        Default = "Cum",
+        Callback = function(v)
+            HitEffectsHAHAHHA = v
+        end
+    })
+
+    onhtstff:Toggle({Name = "Sound", Callback = function(v) AimlessLol.Visuals.OnHit.Sound.Enabled = v end})
+
+    onhtstff:Textbox({Name = "Volume", Default = "1", Callback = function(v) AimlessLol.Visuals.OnHit.Sound.Volume = v end})
+
+    onhtstff:Textbox({Name = "Sound Id", Default = "hentai4.wav", Callback = function(v) AimlessLol.Visuals.OnHit.Sound.Value = v end})
+
+    onhtstff:Toggle({Name = "Chams", Callback = function(v) AimlessLol.Visuals.OnHit.Chams.Enabled = v end}):Colorpicker({Name = "Color", Default = Color3.fromRGB(255,209,220), Callback = function(v) AimlessLol.Visuals.OnHit.Chams.Color = v end}):List({ Name = "Material", Options = {"ForceField","SmoothPlastic","Neon","Glass"}, Default = "ForceField", Callback = function(v) AimlessLol.Visuals.OnHit.Chams.Material = v end}):Textbox({Name = "Duration", Default = "1", Callback = function(v) AimlessLol.Visuals.OnHit.Chams.Duration = v end})
+end
